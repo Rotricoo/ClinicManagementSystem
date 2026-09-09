@@ -14,35 +14,37 @@ class ClinicManager:
 
     # Function to add staff member
     def add_staff_member(self, staff_member):
-        if self.find_person_by_name(staff_member.name):
-            return False
-        else:
-            self.staff_members.append(staff_member)
-            return True
+        self.staff_members.append(staff_member)
+        return True
 
     # Function to add patient
     def add_patient(self, patient):
-        if self.find_person_by_name(patient.name):
-            return False
-        else:
-            self.patients.append(patient)
-            return True
+        self.patients.append(patient)
+        return True
 
     # Function to show staff member
     def display_staff_members(self):
-        for staff_member in self.staff_members:
-            print(staff_member)
+        if not self.staff_members:
+            print("No staff members registered yet.")
+        else:
+            for staff_member in self.staff_members:
+                print(staff_member)
 
     # Function to show patients
     def display_patients(self):
-        for patient in self.patients:
-            print(patient)
+        if not self.patients:
+            print("No patients registered yet.")
+        else:
+            for patient in self.patients:
+                print(patient)
 
 
     # Function to search staff by name
     def find_staff_by_name(self, name):
+        search_name = name.lower()
+
         for staff_member in self.staff_members:
-            if staff_member.name == name:
+            if staff_member.name.lower() == search_name:
                 return staff_member
 
         return None
@@ -61,22 +63,30 @@ class ClinicManager:
 
     # Function to search patient by name
     def find_patient_by_name(self, name):
+        search_name = name.lower()
+
         for patient in self.patients:
-            if patient.name == name:
+            if patient.name.lower() == search_name:
                 return patient
 
         return None
 
     def generate_id(self, prefix):
-        id_count = 0
+        highest_number = 0
 
         existing_items = self.staff_members + self.patients
 
         for item in existing_items:
             if item.person_id.startswith(prefix):
-                id_count += 1
+                number_part = item.person_id.replace(prefix, "")
 
-        next_number = id_count + 1
+                if number_part.isdigit():
+                    current_number = int(number_part)
+
+                    if current_number > highest_number:
+                        highest_number = current_number
+
+        next_number = highest_number + 1
         return f"{prefix}{next_number:04d}"
     
 

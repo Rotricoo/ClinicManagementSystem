@@ -15,9 +15,15 @@ from People.Patient.vip_patient import VIPPatient
 # Dashboard interaction import
 from User_interaction.tkinter_dashboard import open_dashboard
 
+# Function to print a separator line
+def print_separator():
+    print("-" * 40)
+
 # Shows the main system menu.
 def show_main_menu():
-    print("\nClinic Management System")
+    print()
+    print_separator()
+    print("Clinic Management System")
     print("1. Staff Management")
     print("2. Patient Management")
     print("3. Reports")
@@ -26,7 +32,9 @@ def show_main_menu():
 
 # Shows staff-related options.
 def show_staff_menu():
-    print("\nStaff Management")
+    print()
+    print_separator()
+    print("Staff Management")
     print("1. Add Nurse")
     print("2. Add Doctor")
     print("3. View staff members")
@@ -37,7 +45,9 @@ def show_staff_menu():
 
 # Shows patient-related options.
 def show_patient_menu():
-    print("\nPatient Management")
+    print()
+    print_separator()
+    print("Patient Management")
     print("1. Add Patient")
     print("2. Add VIP Patient")
     print("3. View patients")
@@ -47,11 +57,12 @@ def show_patient_menu():
 
 # Shows report-related options.
 def show_reports_menu():
-    print("\nReports")
+    print()
+    print_separator()
+    print("Reports")
     print("1. View daily report")
     print("2. Open dashboard")
     print("3. Back to main menu\n")
-
 
 # Handles staff-related actions.
 def staff_menu(clinic):
@@ -63,8 +74,8 @@ def staff_menu(clinic):
         if choice == "1":
             name = get_text_input("Nurse name: ")
 
-            if clinic.find_person_by_name(name):
-                print("A person with this name already exists.")
+            if confirm_duplicate_person(clinic, name):
+                print("Registration cancelled.")
             else:
                 person_id = clinic.generate_id("NUR")
                 hours_worked_today = get_int_input("Hours worked today: ")
@@ -81,8 +92,8 @@ def staff_menu(clinic):
         elif choice == "2":
             name = get_text_input("Doctor name: ")
 
-            if clinic.find_person_by_name(name):
-                print("A person with this name already exists.")
+            if confirm_duplicate_person(clinic, name):
+                print("Registration cancelled.")
             else:
                 person_id = clinic.generate_id("DOC")
                 hours_worked_today = get_int_input("Hours worked today: ")
@@ -126,7 +137,9 @@ def staff_menu(clinic):
 
         # Exit
         elif choice == "6":
+            print("Returning to main menu...")
             break
+
         # Invalid option
         else:
             print("Invalid option. Please try again.")
@@ -142,8 +155,8 @@ def patient_menu(clinic):
         if choice == "1":
             name = get_text_input("Patient name: ")
 
-            if clinic.find_person_by_name(name):
-                print("A person with this name already exists.")
+            if confirm_duplicate_person(clinic, name):
+                print("Registration cancelled.")
             else:
                 contact_number = get_contact_input("Contact number: ")
                 number_of_visits = get_int_input("Number of visits: ")
@@ -160,8 +173,8 @@ def patient_menu(clinic):
         elif choice == "2":
             name = get_text_input("VIP Patient name: ")
 
-            if clinic.find_person_by_name(name):
-                print("A person with this name already exists.")
+            if confirm_duplicate_person(clinic, name):
+                print("Registration cancelled.")
             else:
                 contact_number = get_contact_input("Contact number: ")
                 number_of_visits = get_int_input("Number of visits: ")
@@ -200,6 +213,7 @@ def patient_menu(clinic):
 
         # Exit
         elif choice == "5":
+            print("Returning to main menu...")
             break
         # Invalid option
         else:
@@ -223,22 +237,34 @@ def report_menu(clinic):
 
         # Exit
         elif choice == "3":
-            break 
+            print("Returning to main menu...")
+            break
 
         # Invalid option
         else:
-            print("Invalid option. Please try again.") 
+            print("Invalid option. Please try again.")
 
 
 # Displays the daily report in a readable terminal format.
 def display_daily_report(report):
+    print()
+    print_separator()
     print("Daily Report")
+
+    if report["total_staff"] == 0 and report["total_patients"] == 0:
+        print("No staff or patients registered yet.\nAdd staff and patients from the terminal menu to populate this report.")
+
     print(f"Total staff: {report['total_staff']}")
     print(f"Number of nurses: {report['number_of_nurses']}")
     print(f"Number of doctors: {report['number_of_doctors']}")
     print(f"Total patients attended: {report['total_patients_attended']}")
     print(f"Top nurse: {report['top_nurse']}")
-    print(f"Doctor budget status: {report['doctor_budget_status']}")
+    print("Doctor budget status:")
+    if report["doctor_budget_status"]:
+        for status in report["doctor_budget_status"]:
+            print(f"- {status}")
+    else:
+        print("- No doctors registered")
     print(f"Total patients: {report['total_patients']}")
     print(f"VIP patients: {report['number_of_vip_patients']}")
 
@@ -248,7 +274,11 @@ def get_int_input(message):
     while True:
         try:
             number = int(input(message))
-            return number
+
+            if number < 0:
+                print("Invalid input. Please enter zero or a positive number.")
+            else:
+                return number
         except ValueError:
             print("Invalid input. Please enter just numbers.")
 
@@ -258,7 +288,11 @@ def get_float_input(message):
     while True:
         try:
             number = float(input(message))
-            return number
+
+            if number < 0:
+                print("Invalid input. Please enter zero or a positive number.")
+            else:
+                return number
         except ValueError:
             print("Invalid input. Please enter just numbers.")
 
@@ -278,27 +312,32 @@ def get_text_input(message):
 def get_contact_input(message):
     while True:
         contact_number = input(message).strip()
+        digits_only = contact_number.replace(" ", "")
 
         if not contact_number:
             print("This field cannot be empty.")
-        elif len(contact_number) < 10:
+        elif not digits_only.isdigit():
+            print("Contact number must contain only numbers and spaces.")
+        elif len(digits_only) < 10:
             print("Contact number must have at least 10 digits.")
         else:
             return contact_number
 
 
-def load_sample_data(clinic):
-    nurse_one = Nurse("Maria", "NUR0001", 8, 2)
-    nurse_two = Nurse("Julia", "NUR0002", 7, 5)
-    doctor_one = Doctor("Lucas", "DOC0001", 8, 500)
-    patient_one = Patient("Rod", "PAT0001", "00 000 000 00", 2)
-    vip_patient_one = VIPPatient("Ana Silva", "VIP0001", "0400 999 888", 5, "Gold")
+# Confirms if a person with the same name already exists in the clinic.
+def confirm_duplicate_person(clinic, name):
+    existing_person = clinic.find_person_by_name(name)
 
-    clinic.add_staff_member(nurse_one)
-    clinic.add_staff_member(nurse_two)
-    clinic.add_staff_member(doctor_one)
-    clinic.add_patient(patient_one)
-    clinic.add_patient(vip_patient_one)
+    if existing_person:
+        print("A person with this name already exists:")
+        print(existing_person)
+
+        answer = get_text_input("Is this the same person? yes/no: ").lower()
+
+        if answer == "yes":
+            return True
+
+    return False
 
 
 def setup_clinic():
@@ -306,7 +345,6 @@ def setup_clinic():
 
     if clinic is None:
         clinic = ClinicManager()
-        load_sample_data(clinic)
 
     return clinic
 
@@ -319,10 +357,13 @@ def main():
         choice_menu = get_text_input("Choose an option: ")
 
         if choice_menu == "1":
+            print("Selected: Staff Management")
             staff_menu(clinic)
         elif choice_menu == "2":
+            print("Selected: Patient Management")
             patient_menu(clinic)
         elif choice_menu == "3":
+            print("Selected: Reports")
             report_menu(clinic)
         elif choice_menu == "4":
             print("Exiting the program.")
