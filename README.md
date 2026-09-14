@@ -1,90 +1,57 @@
 # Clinic Management System
 
-Clinic Management System is a Python assessment project for managing medical staff, patients, daily clinic activity, and saved clinic data.
+A Python clinic management application with terminal menus, a Tkinter dashboard, and pickle persistence.
 
-The project uses object-oriented programming, inheritance, terminal menus, input validation, pickle persistence, and a small Tkinter dashboard for the daily report.
+## Requirements
+
+- Python 3.10 or newer
+- Tkinter, included with most Python installations
+
+## Run the application
+
+From the project folder:
+
+```powershell
+python main.py
+```
+
+The application stores its data in `Storage/clinic_data.pkl`.
 
 ## Features
 
-- Add and manage nurses and doctors
-- Add and manage regular and VIP patients
-- Automatically generate IDs for staff and patients
-- Search staff and patients by name
-- Record patients attended by nurses
-- Generate a daily clinic report
-- Save and load clinic data with pickle
-- View the daily report in the terminal or in a Tkinter dashboard
-- Validate required text, numbers, contact numbers, and empty inputs
+- Inheritance-based `Nurse`, `Doctor`, `Patient`, and `VIPPatient` classes.
+- Automatic IDs by entity type.
+- Case-insensitive person search and duplicate-name protection.
+- Validation for names, non-negative numeric values, and 10-digit contact numbers.
+- The word `cancel` cancels any Nurse, Doctor, Patient, or VIP Patient registration without saving partial data.
+- Terminal menus for staff, patients, and reports.
+- Edit and delete operations using person IDs.
+- Daily report with nurse, patient, VIP, and doctor budget information.
+- TXT and CSV report export.
+- Export accepts either a file path or a folder path; folders receive `daily_report.txt` or `daily_report.csv`.
+- Tkinter dashboard with summary cards, report details, and a people table.
+- Pickle persistence between application runs.
 
-## Project Structure
+## Tests
 
-```text
-Clinic Management System/
-├── Management/
-│   └── clinic_manager.py
-├── People/
-│   ├── Patient/
-│   │   ├── patient.py
-│   │   └── vip_patient.py
-│   └── Staff/
-│       └── MedicalStaff/
-│           ├── medical_staff.py
-│           ├── nurse.py
-│           └── doctor.py
-├── Storage/
-│   └── storage_manager.py
-├── User_interaction/
-│   ├── terminal_menu.py
-│   └── tkinter_dashboard.py
-├── main.py
-└── README.md
+Run the automated tests with:
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py"
 ```
 
-## Main Classes
+## Project structure
 
-- `MedicalStaff`: base class for shared staff information
-- `Nurse`: subclass of `MedicalStaff`, tracks attended patients
-- `Doctor`: subclass of `MedicalStaff`, checks shift budget
-- `Patient`: base class for patient information and visits
-- `VIPPatient`: subclass of `Patient`, overrides priority behavior
-- `ClinicManager`: stores and manages staff, patients, IDs, search, and reports
+- `main.py`: application startup and sample-data setup.
+- `Management/`: clinic business rules.
+- `People/`: staff and patient domain classes.
+- `Storage/`: pickle persistence and report export.
+- `User_interaction/`: terminal menus and Tkinter dashboard.
+- `tests/`: automated tests.
 
-## Data Storage
+## Before submission
 
-Clinic data is saved locally with pickle in:
-
-```text
-Storage/clinic_data.pkl
-```
-
-This file is ignored by Git because it is generated local data.
-
-## Daily Report
-
-The daily report includes:
-
-- Total staff
-- Number of nurses
-- Number of doctors
-- Total patients attended by nurses
-- Top nurse
-- Doctor budget status
-- Total patients
-- Number of VIP patients
-
-## Technologies Used
-
-- Python
-- Object-oriented programming
-- Inheritance
-- Pickle
-- Tkinter
-- Git and GitHub
-
-## Current Limitations / Future Improvements
-
-- Move terminal menu functions into `User_interaction/terminal_menu.py` to keep `main.py` smaller.
-- Improve the Tkinter dashboard with summary cards and a more visual layout.
-- Add edit and delete options for staff and patients.
-- Export the daily report to a text or CSV file.
-- Add automated tests for class behavior, ID generation, persistence, and reports.
+1. Remove local `Storage/clinic_data.pkl` data if it should not be submitted.
+2. Remove private developer notes and debug-only files.
+3. Run the automated tests from a clean checkout.
+4. Run the complete manual acceptance flow: create records, search, edit, delete, generate and export a report, open the dashboard, close the application, reopen it, and confirm persistence.

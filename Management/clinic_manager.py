@@ -14,37 +14,41 @@ class ClinicManager:
 
     # Function to add staff member
     def add_staff_member(self, staff_member):
-        self.staff_members.append(staff_member)
-        return True
+        if self.find_person_by_name(staff_member.name):
+            return False
+        else:
+            self.staff_members.append(staff_member)
+            return True
 
     # Function to add patient
     def add_patient(self, patient):
-        self.patients.append(patient)
-        return True
+        if self.find_person_by_name(patient.name):
+            return False
+        else:
+            self.patients.append(patient)
+            return True
 
     # Function to show staff member
     def display_staff_members(self):
         if not self.staff_members:
-            print("No staff members registered yet.")
-        else:
-            for staff_member in self.staff_members:
-                print(staff_member)
+            print("No staff members registered.")
+            return
+        for staff_member in self.staff_members:
+            print(staff_member)
 
     # Function to show patients
     def display_patients(self):
         if not self.patients:
-            print("No patients registered yet.")
-        else:
-            for patient in self.patients:
-                print(patient)
+            print("No patients registered.")
+            return
+        for patient in self.patients:
+            print(patient)
 
 
     # Function to search staff by name
     def find_staff_by_name(self, name):
-        search_name = name.lower()
-
         for staff_member in self.staff_members:
-            if staff_member.name.lower() == search_name:
+            if staff_member.name.lower() == name.lower():
                 return staff_member
 
         return None
@@ -63,30 +67,42 @@ class ClinicManager:
 
     # Function to search patient by name
     def find_patient_by_name(self, name):
-        search_name = name.lower()
-
         for patient in self.patients:
-            if patient.name.lower() == search_name:
+            if patient.name.lower() == name.lower():
                 return patient
 
         return None
 
+    def find_staff_by_id(self, person_id):
+        return next((staff for staff in self.staff_members if staff.person_id.upper() == person_id.upper()), None)
+
+    def find_patient_by_id(self, person_id):
+        return next((patient for patient in self.patients if patient.person_id.upper() == person_id.upper()), None)
+
+    def delete_staff(self, person_id):
+        staff = self.find_staff_by_id(person_id)
+        if staff is None:
+            return False
+        self.staff_members.remove(staff)
+        return True
+
+    def delete_patient(self, person_id):
+        patient = self.find_patient_by_id(person_id)
+        if patient is None:
+            return False
+        self.patients.remove(patient)
+        return True
+
     def generate_id(self, prefix):
-        highest_number = 0
+        id_count = 0
 
         existing_items = self.staff_members + self.patients
 
         for item in existing_items:
             if item.person_id.startswith(prefix):
-                number_part = item.person_id.replace(prefix, "")
+                id_count += 1
 
-                if number_part.isdigit():
-                    current_number = int(number_part)
-
-                    if current_number > highest_number:
-                        highest_number = current_number
-
-        next_number = highest_number + 1
+        next_number = id_count + 1
         return f"{prefix}{next_number:04d}"
     
 

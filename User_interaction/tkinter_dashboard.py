@@ -1,83 +1,65 @@
 import tkinter as tk
-
-
-def create_report_row(parent, label, value):
-    row = tk.Frame(parent, bg="#ffffff")
-    row.pack(fill="x", pady=3)
-
-    tk.Label(
-        row,
-        text=label,
-        font=("Arial", 11, "bold"),
-        bg="#ffffff",
-        width=24,
-        anchor="w",
-    ).pack(side="left")
-
-    tk.Label(
-        row,
-        text=value,
-        font=("Arial", 11),
-        bg="#ffffff",
-        anchor="w",
-        justify="left",
-    ).pack(side="left", fill="x", expand=True)
-
+from tkinter import ttk
 
 def open_dashboard(clinic):
     window = tk.Tk()
-    window.title("Daily Report Dashboard")
-    window.geometry("620x460")
-    window.configure(bg="#f4f6f8")
+    window.title("Clinic Management Dashboard")
+    window.geometry("760x560")
+    window.minsize(680, 480)
 
     report = clinic.daily_report(300)
-    doctor_budget_text = "\n".join(report["doctor_budget_status"]) or "No doctors registered"
+    header = ttk.Frame(window, padding=12)
+    header.pack(fill="x")
+    ttk.Label(header, text="Clinic Management Dashboard", font=("Segoe UI", 18, "bold")).pack(side="left")
 
-    tk.Label(
-        window,
-        text="Daily Report Dashboard",
-        font=("Arial", 18, "bold"),
-        bg="#f4f6f8",
-        fg="#1f2937",
-    ).pack(pady=(20, 5))
+    cards = ttk.Frame(window, padding=(12, 0, 12, 12))
+    cards.pack(fill="x")
+    card_values = {}
+    for column, (key, label) in enumerate((("total_staff", "Staff"), ("total_patients", "Patients"), ("number_of_nurses", "Nurses"), ("number_of_doctors", "Doctors"))):
+        card = ttk.LabelFrame(cards, text=label, padding=10)
+        card.grid(row=0, column=column, padx=4, sticky="nsew")
+        cards.columnconfigure(column, weight=1)
+        card_values[key] = ttk.Label(card, font=("Segoe UI", 16, "bold"))
+        card_values[key].pack()
 
-    tk.Label(
-        window,
-        text="Clinic activity summary for today",
-        font=("Arial", 11),
-        bg="#f4f6f8",
-        fg="#4b5563",
-    ).pack(pady=(0, 15))
+    report_frame = ttk.LabelFrame(window, text="Daily report", padding=10)
+    report_frame.pack(fill="x", padx=12, pady=(0, 10))
+    report_text = ttk.Label(report_frame, justify="left")
+    report_text.pack(anchor="w")
 
-    report_frame = tk.Frame(window, bg="#ffffff", padx=24, pady=20)
-    report_frame.pack(padx=30, pady=10, fill="both", expand=True)
+    table_frame = ttk.LabelFrame(window, text="Registered people", padding=10)
+    table_frame.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+    tree = ttk.Treeview(table_frame, columns=("type", "name", "id"), show="headings")
+    tree.heading("type", text="Type")
+    tree.heading("name", text="Name")
+    tree.heading("id", text="ID")
+    tree.column("type", width=120)
+    tree.column("name", width=260)
+    tree.column("id", width=120)
+    scrollbar = ttk.Scrollbar(table_frame, orient="vertical", command=tree.yview)
+    tree.configure(yscrollcommand=scrollbar.set)
+    tree.pack(side="left", fill="both", expand=True)
+    scrollbar.pack(side="right", fill="y")
 
-    if report["total_staff"] == 0 and report["total_patients"] == 0:
-        tk.Label(
-            report_frame,
-            text="No staff or patients registered yet.",
-            font=("Arial", 11),
-            bg="#ffffff",
-            anchor="w",
-            justify="left",
-        ).pack(side="left", fill="x", expand=True)
-    else:
-        create_report_row(report_frame, "Total staff", str(report["total_staff"]))
-        create_report_row(report_frame, "Nurses", str(report["number_of_nurses"]))
-        create_report_row(report_frame, "Doctors", str(report["number_of_doctors"]))
-        create_report_row(report_frame, "Patients attended", str(report["total_patients_attended"]))
-        create_report_row(report_frame, "Top nurse", report["top_nurse"])
-        create_report_row(report_frame, "Doctor budget status", doctor_budget_text)
-        create_report_row(report_frame, "Total patients", str(report["total_patients"]))
-        create_report_row(report_frame, "VIP patients", str(report["number_of_vip_patients"]))
+    def refresh():
+        report = clinic.daily_report(300)
+        for key, label in card_values.items():
+            label.config(text=report[key])
+        statuses = "\n".join(report["doctor_budget_status"] or ["No doctors registered"])
+        report_text.config(text=(
+            f"Total patients attended: {report['total_patients_attended']}\n"
+            f"Top nurse: {report['top_nurse']}\n"
+            f"Doctor budget status:\n{statuses}\n"
+            f"VIP patients: {report['number_of_vip_patients']}"
+        ))
+        tree.delete(*tree.get_children())
+        for staff in clinic.staff_members:
+            tree.insert("", "end", values=(type(staff).__name__, staff.name, staff.person_id))
+        for patient in clinic.patients:
+            tree.insert("", "end", values=(type(patient).__name__, patient.name, patient.person_id))
 
-    tk.Button(
-        window,
-        text="Close",
-        command=window.destroy,
-        font=("Arial", 11),
-        padx=18,
-        pady=6,
-    ).pack(pady=(5, 20))
-
+    ttk.Button(header, text="Refresh", command=refresh).pack(side="right", padx=(8, 0))
+    ttk.Button(header, text="Close", command=window.destroy).pack(side="right")
+    refresh()
     window.mainloop()
+

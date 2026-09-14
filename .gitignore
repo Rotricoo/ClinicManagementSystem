@@ -3,3 +3,6 @@ __pycache__/
 clinic_data.pkl
 Storage/clinic_data.pkl
 structure.txt
+*.csv
+*.txt
+reports/
