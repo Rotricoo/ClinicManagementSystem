@@ -1,57 +1,53 @@
 # Clinic Management System
 
-A Python clinic management application with terminal menus, a Tkinter dashboard, and pickle persistence.
+A Python desktop application for managing clinic staff and patient records. Use the terminal menus to register people, log nurse activity, and export reports. The Tkinter dashboard shows staff and patient totals, the daily report, and a table of registered people.
 
-## Requirements
+![Clinic dashboard with staff and patient totals, a daily report, and six fictional records](docs/screenshots/clinic-dashboard.png)
 
-- Python 3.10 or newer
-- Tkinter, included with most Python installations
+## Get started on macOS
 
-## Run the application
+You need Python 3.10 or newer with Tkinter support. Open Terminal and run:
 
-From the project folder:
-
-```powershell
-python main.py
+```bash
+git clone https://github.com/Rotricoo/ClinicManagementSystem.git
+cd ClinicManagementSystem
+python3 main.py
 ```
 
-The application stores its data in `Storage/clinic_data.pkl`.
+From the main menu, enter **3** for **Reports**, then **4** for **Open dashboard**. Close the dashboard to return to the Reports menu. If Python reports that Tkinter is missing, run `python3 -m tkinter` to check whether your Python installation can open a Tk window.
 
-## Features
+On first launch, the app loads sample records. Changes made through the terminal menus are saved locally in `Storage/clinic_data.pkl`, a Python data file ignored by Git. The screenshots use fictional data, including an additional doctor added for the reporting example.
 
-- Inheritance-based `Nurse`, `Doctor`, `Patient`, and `VIPPatient` classes.
-- Automatic IDs by entity type.
-- Case-insensitive person search and duplicate-name protection.
-- Validation for names, non-negative numeric values, and 10-digit contact numbers.
-- The word `cancel` cancels any Nurse, Doctor, Patient, or VIP Patient registration without saving partial data.
-- Terminal menus for staff, patients, and reports.
-- Edit and delete operations using person IDs.
-- Daily report with nurse, patient, VIP, and doctor budget information.
-- TXT and CSV report export.
-- Export accepts either a file path or a folder path; folders receive `daily_report.txt` or `daily_report.csv`.
-- Tkinter dashboard with summary cards, report details, and a people table.
-- Pickle persistence between application runs.
+## What you can do
 
-## Tests
+- Register nurses, doctors, patients, and VIP patients.
+- Search by name and edit or delete records by ID.
+- Record patient attendances for a nurse.
+- View the daily report in the terminal or dashboard and export it as TXT or CSV.
 
-Run the automated tests with:
+## Daily report and export
 
-```powershell
-python -m unittest discover -s tests -p "test_*.py"
-```
+From **Reports**, enter **1** for **View daily report**. The report counts registered staff and patients, sums the attendances recorded by nurses, and identifies the nurse with the most attendances. It also checks each doctor's shift budget against a limit of 300.
+
+![Daily report in the terminal showing seven attendances and two different doctor budget results](docs/screenshots/daily-report.png)
+
+In the same menu, enter **2** to export TXT or **3** to export CSV. At the path prompt, enter a filename such as `daily_report.csv` or an existing folder such as `.`. If you supply a folder, the app writes `daily_report.txt` or `daily_report.csv` inside it.
 
 ## Project structure
 
-- `main.py`: application startup and sample-data setup.
-- `Management/`: clinic business rules.
-- `People/`: staff and patient domain classes.
-- `Storage/`: pickle persistence and report export.
-- `User_interaction/`: terminal menus and Tkinter dashboard.
-- `tests/`: automated tests.
+| Location | Responsibility |
+| --- | --- |
+| `main.py` | Application entry point and sample data |
+| `Management/` | Clinic operations and report calculations |
+| `People/` | Staff and patient classes |
+| `Storage/` | Local data storage and report export |
+| `User_interaction/` | Terminal menus and the Tkinter dashboard |
+| `tests/` | Automated tests |
 
-## Before submission
+## Run tests
 
-1. Remove local `Storage/clinic_data.pkl` data if it should not be submitted.
-2. Remove private developer notes and debug-only files.
-3. Run the automated tests from a clean checkout.
-4. Run the complete manual acceptance flow: create records, search, edit, delete, generate and export a report, open the dashboard, close the application, reopen it, and confirm persistence.
+From the project folder, run:
+
+```bash
+python3 -m unittest discover -s tests -p "test_*.py"
+```
