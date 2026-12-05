@@ -2,6 +2,8 @@
 
 A Python desktop application for managing clinic staff and patient records. Use the terminal menus to register people, log nurse activity, and export reports. The Tkinter dashboard shows staff and patient totals, the daily report, and a table of registered people.
 
+This project was developed as a team assignment for **Introduction to Programming** at **Victoria University (VU)**.
+
 ![Clinic dashboard with staff and patient totals, a daily report, and six fictional records](docs/screenshots/clinic-dashboard.png)
 
 ## Get started on macOS
@@ -51,3 +53,7 @@ From the project folder, run:
 ```bash
 python3 -m unittest discover -s tests -p "test_*.py"
 ```
+
+## Team and contributions
+
+**Rodrigo Souza** and **Henrique Alves** developed this project together. The team built a Python application that models clinic staff and patients and supports record management, daily reporting, and a Tkinter dashboard.
