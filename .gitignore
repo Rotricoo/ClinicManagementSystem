@@ -5,4 +5,5 @@ Storage/clinic_data.pkl
 structure.txt
 *.csv
 *.txt
+!README.txt
 reports/
