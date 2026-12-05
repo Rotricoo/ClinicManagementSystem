@@ -35,6 +35,12 @@ From **Reports**, enter **1** for **View daily report**. The report counts regis
 
 In the same menu, enter **2** to export TXT or **3** to export CSV. At the path prompt, enter a filename such as `daily_report.csv` or an existing folder such as `.`. If you supply a folder, the app writes `daily_report.txt` or `daily_report.csv` inside it.
 
+## Limitations
+
+- This is a single-user coursework demo intended for fictional data. It stores data locally and has no login or encryption.
+- Contact numbers must contain exactly ten digits. The dashboard requires a graphical environment.
+- The current ID generator can reuse an ID after a record is deleted.
+
 ## Project structure
 
 | Location | Responsibility |
